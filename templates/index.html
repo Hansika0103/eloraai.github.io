@@ -1,0 +1,1168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELORA | Dream Garden</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --pink: #f5c9dc;
+    --lavender: #e9ddfa;
+    --blue: #dceafa;
+    --purple: #9b82c5;
+    --dark: #51445f;
+    --muted: #978aa2;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg,#fff1f7,#f0eaff,#eaf4ff);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    padding: 30px 20px;
+    background: rgba(255,255,255,.68);
+    border-right: 1px solid white;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.logo {
+    font: 700 32px 'Playfair Display',serif;
+    color: #b77da6;
+    letter-spacing: 3px;
+}
+
+.logo small {
+    display: block;
+    font: 11px 'DM Sans',sans-serif;
+    letter-spacing: 4px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.new-btn {
+    padding: 14px;
+    border-radius: 15px;
+    background: linear-gradient(120deg,#eebbd4,#d8c7f3);
+    color: white;
+    font-weight: 700;
+}
+
+.nav-title {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.nav-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    padding: 12px;
+    margin-bottom: 5px;
+    border-radius: 12px;
+    color: var(--dark);
+    font-size: 14px;
+}
+
+.nav-item:hover {
+    background: #f8e5f1;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px;
+    border-radius: 15px;
+    background: #f3eafa;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px 5%;
+    overflow-y: auto;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.welcome {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.date {
+    background: rgba(255,255,255,.65);
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.hero {
+    padding: 45px;
+    border-radius: 28px;
+    background: linear-gradient(115deg,#f7d9e8,#e7dcfa,#dceafa);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 35px;
+}
+
+.hero h1 {
+    font: 600 clamp(30px,4vw,43px) 'Playfair Display',serif;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #756782;
+    font-size: 15px;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.hero button {
+    background: white;
+    color: #a478a6;
+    padding: 13px 22px;
+    border-radius: 30px;
+    font-weight: 700;
+}
+
+.hero-decoration {
+    position: absolute;
+    right: 8%;
+    top: 20px;
+    font-size: 110px;
+    opacity: .7;
+}
+
+.section-heading {
+    font: 600 25px 'Playfair Display',serif;
+    margin-bottom: 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.card {
+    background: rgba(255,255,255,.78);
+    border: 1px solid white;
+    padding: 24px;
+    border-radius: 22px;
+    min-height: 150px;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-icon {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.panel {
+    display: none;
+    background: rgba(255,255,255,.82);
+    border-radius: 24px;
+    padding: 25px;
+    min-height: 430px;
+}
+
+.panel.show {
+    display: block;
+}
+
+.panel-header {
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee4f0;
+    font: 600 22px 'Playfair Display',serif;
+    margin-bottom: 18px;
+}
+
+.messages {
+    min-height: 270px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 10px 5px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message {
+    max-width: 80%;
+    padding: 13px 17px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message.elora {
+    align-self: flex-start;
+    background: #f2e8fa;
+}
+
+.message.user {
+    align-self: flex-end;
+    background: #fbe4ef;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+    border: 1px solid #eee1f0;
+    padding: 8px;
+    border-radius: 30px;
+    background: white;
+}
+
+.chat-input input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.send-btn {
+    background: #d9c4ec;
+    color: white;
+    border-radius: 50%;
+    width: 43px;
+    height: 43px;
+    font-size: 18px;
+}
+
+.subtext {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+}
+
+.memory-card,
+.history-card {
+    background: white;
+    padding: 20px;
+    border-radius: 18px;
+    box-shadow: 0 3px 12px #eadbea;
+}
+
+.memory-card h3 {
+    font: 600 18px 'Playfair Display',serif;
+    margin-bottom: 14px;
+}
+
+.memory-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+}
+
+.memory-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    background: #fff7fb;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.delete-btn {
+    flex-shrink: 0;
+    background: #f8e5ef;
+    color: #9c6486;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 12px;
+}
+
+.empty {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.filter-btn {
+    padding: 9px 14px;
+    border-radius: 20px;
+    background: #f3eafa;
+    color: var(--dark);
+    font-size: 12px;
+}
+
+.filter-btn.active {
+    background: #d9c4ec;
+    color: white;
+}
+
+.history-list {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.history-card {
+    cursor: pointer;
+    transition: .2s;
+}
+
+.history-card:hover {
+    transform: translateY(-3px);
+    background: #fff8fc;
+}
+
+.history-card h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.history-card p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.category-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #f3eafa;
+    color: #9578ad;
+    font-size: 11px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 35px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width:850px) {
+    .sidebar { width: 190px; }
+    .cards { grid-template-columns: repeat(2,1fr); }
+}
+
+@media(max-width:600px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; padding: 18px; gap: 15px; }
+    .sidebar-bottom { display: none; }
+    .main { padding: 22px 16px; }
+    .hero { padding: 30px 22px; }
+    .hero-decoration { right: 5%; font-size: 65px; }
+    .cards,.memory-grid,.history-list { grid-template-columns: 1fr; }
+    .date { display: none; }
+}
+
+.delete-conversation-btn {
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 12px;
+    background: #ffe1e8;
+    color: #b83250;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s ease;
+}
+
+.delete-conversation-btn:hover {
+    background: #ffc8d5;
+    transform: scale(1.03);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+    <div class="logo">
+        ELORA
+        <small>YOUR DREAM GARDEN</small>
+    </div>
+
+    <button class="new-btn" onclick="newChat()">
+        ＋ New Thought
+    </button>
+
+    <div>
+        <p class="nav-title">YOUR SPACE</p>
+
+        <button class="nav-item" onclick="showHome()">🏡 Dream Garden</button>
+        <button class="nav-item" onclick="showChat()">💌 Talk to ELORA</button>
+        <button class="nav-item" onclick="showMemory()">🫙 Memory Jar</button>
+        <button class="nav-item" onclick="showHistory()">📖 Past Conversations</button>
+    </div>
+
+    <div class="sidebar-bottom">
+        ✨ A little space made just for you.
+        <br><br>
+        Made with love, by ELORA.
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <p class="welcome">WELCOME TO YOUR LITTLE WORLD 🌷</p>
+        <div class="date" id="today"></div>
+    </div>
+
+    <section id="home">
+
+        <div class="hero">
+
+            <div class="hero-decoration">🌸</div>
+
+            <h1>Your little world<br>of thoughts and dreams.</h1>
+
+            <p>
+                Every thought deserves a place.
+                Every dream deserves a beginning.
+            </p>
+
+            <button onclick="showChat()">
+                Talk to ELORA 💗 →
+            </button>
+
+        </div>
+
+        <h2 class="section-heading">Explore your garden ✨</h2>
+
+        <div class="cards">
+
+            <div class="card" onclick="showChat()">
+                <div class="card-icon">💌</div>
+                <h3>Talk to ELORA</h3>
+                <p>Your AI companion is always ready to listen.</p>
+            </div>
+
+            <div class="card" onclick="showMemory()">
+                <div class="card-icon">🫙</div>
+                <h3>Memory Jar</h3>
+                <p>Little things ELORA remembers about you.</p>
+            </div>
+
+            <div class="card" onclick="showHistory()">
+                <div class="card-icon">📖</div>
+                <h3>Dream Journal</h3>
+                <p>Return to your previous conversations.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="chat">
+
+        <div class="panel-header">
+            💗 A little chat with ELORA
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="chat-input">
+
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Write your thoughts here..."
+                onkeydown="if(event.key==='Enter') sendMessage()"
+            >
+
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="memory">
+
+        <div class="panel-header">🫙 Your Memory Jar</div>
+
+        <p class="subtext">
+            Little things ELORA remembers about you.
+            You are in control of these memories.
+        </p>
+
+        <div id="memoryContent" class="memory-grid"></div>
+
+    </section>
+
+    <section class="panel" id="history">
+
+        <div class="panel-header">📖 Your Dream Journal</div>
+
+        <p class="subtext">
+            Choose a conversation to continue where you left off.
+        </p>
+
+        <div class="history-filters" id="historyFilters"></div>
+
+        <div id="historyContent" class="history-list"></div>
+
+    </section>
+
+    <div class="footer">
+        ELORA © 2026 · A little world filled with dreams 🌷
+    </div>
+
+</main>
+</div>
+
+<script>
+
+let currentChatId = null;
+let isSending = false;
+let allConversations = [];
+let selectedCategory = "All";
+
+document.getElementById("today").textContent =
+    new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+const categories = [
+    "All",
+    "Study & Learning",
+    "Projects & Coding",
+    "Career & Goals",
+    "Personal Life",
+    "Creative Ideas",
+    "My Thoughts"
+];
+
+function hideSections() {
+
+    document.getElementById("home").style.display = "none";
+
+    ["chat","memory","history"].forEach(id => {
+        document.getElementById(id).classList.remove("show");
+    });
+
+}
+
+function showHome() {
+
+    hideSections();
+
+    document.getElementById("home").style.display = "block";
+
+}
+
+async function createNewChat() {
+
+    try {
+
+        const response = await fetch("/new_chat", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        currentChatId = data.chat_id;
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Couldn't connect to ELORA. Check your Flask server.");
+
+        return false;
+
+    }
+
+}
+
+async function showChat() {
+
+    hideSections();
+
+    document.getElementById("chat").classList.add("show");
+
+    if (!currentChatId) {
+
+        const started = await createNewChat();
+
+        if (!started) return;
+
+        document.getElementById("messages").innerHTML =
+            '<div class="message elora">Hey bestie! 🌸 What is on your mind today?</div>';
+
+    }
+
+    document.getElementById("messageInput").focus();
+
+}
+
+async function newChat() {
+
+    currentChatId = null;
+
+    await showChat();
+
+}
+
+async function sendMessage() {
+
+    if (isSending) return;
+
+    const input = document.getElementById("messageInput");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    if (!currentChatId) {
+
+        const started = await createNewChat();
+
+        if (!started) return;
+
+    }
+
+    const messages = document.getElementById("messages");
+
+    const userBubble = document.createElement("div");
+
+    userBubble.className = "message user";
+
+    userBubble.textContent = message;
+
+    messages.appendChild(userBubble);
+
+    input.value = "";
+
+    const replyBubble = document.createElement("div");
+
+    replyBubble.className = "message elora";
+
+    replyBubble.textContent = "ELORA is thinking... 💗";
+
+    messages.appendChild(replyBubble);
+
+    isSending = true;
+
+    input.disabled = true;
+
+    try {
+
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                chat_id: currentChatId,
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        replyBubble.textContent = data.reply;
+
+    } catch (error) {
+
+        replyBubble.textContent =
+            "I couldn't send that message. Please try again. 💗";
+
+        console.error(error);
+
+    } finally {
+
+        isSending = false;
+
+        input.disabled = false;
+
+        input.focus();
+
+        messages.scrollTop = messages.scrollHeight;
+
+    }
+
+}
+
+const memoryCategories = {
+    interests: "Things I Love 🌸",
+    goals: "My Dreams ✨",
+    preferences: "My Preferences 💗",
+    important_details: "Important Details 🦋"
+};
+
+async function showMemory() {
+
+    hideSections();
+
+    document.getElementById("memory").classList.add("show");
+
+    await loadMemory();
+
+}
+
+async function loadMemory() {
+
+    const content = document.getElementById("memoryContent");
+
+    content.innerHTML = '<p class="empty">Opening your memory jar...</p>';
+
+    try {
+
+        const response = await fetch("/memory");
+
+        const memory = await response.json();
+
+        if (!response.ok) throw new Error(memory.error);
+
+        content.innerHTML = "";
+
+        Object.entries(memoryCategories).forEach(([category, heading]) => {
+
+            const card = document.createElement("div");
+
+            card.className = "memory-card";
+
+            const title = document.createElement("h3");
+
+            title.textContent = heading;
+
+            card.appendChild(title);
+
+            const items = Array.isArray(memory[category])
+                ? memory[category]
+                : [];
+
+            if (items.length === 0) {
+
+                const empty = document.createElement("p");
+
+                empty.className = "empty";
+
+                empty.textContent = "Nothing saved here yet 💭";
+
+                card.appendChild(empty);
+
+            } else {
+
+                const list = document.createElement("ul");
+
+                list.className = "memory-list";
+
+                items.forEach((item,index) => {
+
+                    const row = document.createElement("li");
+
+                    row.className = "memory-item";
+
+                    const value = document.createElement("span");
+
+                    value.textContent = item;
+
+                    const remove = document.createElement("button");
+
+                    remove.className = "delete-btn";
+
+                    remove.textContent = "Delete";
+
+                    remove.onclick = () => deleteMemory(category,index);
+
+                    row.append(value,remove);
+
+                    list.appendChild(row);
+
+                });
+
+                card.appendChild(list);
+
+            }
+
+            content.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        content.innerHTML = "";
+
+        const message = document.createElement("p");
+
+        message.className = "empty";
+
+        message.textContent = "Couldn't load memories.";
+
+        content.appendChild(message);
+
+    }
+
+}
+
+async function deleteMemory(category,index) {
+
+    if (!confirm("Delete this memory from ELORA's Memory Jar?")) return;
+
+    try {
+
+        const response = await fetch("/delete_memory", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({category,index})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error);
+
+        await loadMemory();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+// --------------------------------
+// CONVERSATION CATEGORY FILTERS
+// --------------------------------
+
+async function showHistory() {
+
+    hideSections();
+
+    document.getElementById("history").classList.add("show");
+
+    await loadHistory();
+
+}
+
+async function loadHistory() {
+
+    const content = document.getElementById("historyContent");
+
+    content.innerHTML = '<p class="empty">Loading conversations...</p>';
+
+    try {
+
+        const response = await fetch("/conversations");
+
+        const chats = await response.json();
+
+        if (!response.ok) throw new Error("Could not load conversations");
+
+        allConversations = Array.isArray(chats) ? chats : [];
+
+        renderCategoryFilters();
+
+        renderConversations();
+
+    } catch (error) {
+
+        content.innerHTML =
+            '<p class="empty">Could not load conversations.</p>';
+
+    }
+
+}
+
+function renderCategoryFilters() {
+
+    const filters = document.getElementById("historyFilters");
+
+    filters.innerHTML = "";
+
+    categories.forEach(category => {
+
+        const button = document.createElement("button");
+
+        button.className = "filter-btn";
+
+        if (selectedCategory === category) {
+            button.classList.add("active");
+        }
+
+        button.textContent = category;
+
+        button.onclick = () => {
+
+            selectedCategory = category;
+
+            renderCategoryFilters();
+
+            renderConversations();
+
+        };
+
+        filters.appendChild(button);
+
+    });
+
+}
+
+
+function renderConversations() {
+
+    const content = document.getElementById("historyContent");
+
+    content.innerHTML = "";
+
+    const filtered = allConversations.filter(conversation => {
+
+        const category = conversation.category || "My Thoughts";
+
+        return selectedCategory === "All" ||
+               category === selectedCategory;
+
+    });
+
+    if (filtered.length === 0) {
+
+        content.innerHTML =
+            '<p class="empty">No conversations in this category yet 🌸</p>';
+
+        return;
+
+    }
+
+    filtered.forEach(conversation => {
+
+        const card = document.createElement("div");
+
+        card.className = "history-card";
+
+        const category = document.createElement("span");
+
+        category.className = "category-label";
+
+        category.textContent =
+            conversation.category || "My Thoughts";
+
+        const title = document.createElement("h3");
+
+        title.textContent =
+            conversation.title || "New Thought 🌸";
+
+        const details = document.createElement("p");
+
+        const count = Array.isArray(conversation.messages)
+            ? conversation.messages.length
+            : 0;
+
+        details.textContent =
+            count + " messages · Continue conversation";
+
+        // DELETE BUTTON
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "🗑️ Delete";
+
+        deleteButton.className = "delete-conversation-btn";
+
+        deleteButton.onclick = async (event) => {
+
+            event.stopPropagation();
+
+            const confirmed = confirm(
+                "Are you sure you want to delete this conversation? This cannot be undone."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch("/delete_conversation", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        chat_id: conversation.id
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    alert(result.error || "Could not delete conversation.");
+                    return;
+                }
+
+                // Remove from frontend list
+                allConversations = allConversations.filter(
+                    item => item.id !== conversation.id
+                );
+
+                // If deleted conversation is currently open
+                if (currentChatId === conversation.id) {
+
+                    currentChatId = null;
+
+                    await showChat();
+
+                }
+
+                renderConversations();
+
+            } catch (error) {
+
+                console.error("DELETE ERROR:", error);
+
+                alert("Something went wrong while deleting.");
+
+            }
+
+        };
+
+        card.append(category, title, details, deleteButton);
+
+        card.onclick = () => openOldChat(conversation.id);
+
+        content.appendChild(card);
+
+    });
+
+}
+
+async function openOldChat(chatId) {
+
+    try {
+
+        const response = await fetch("/open_chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({chat_id: chatId})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error);
+
+        currentChatId = data.chat_id;
+
+        const messages = document.getElementById("messages");
+
+        messages.innerHTML = "";
+
+        (data.messages || []).forEach(message => {
+
+            const bubble = document.createElement("div");
+
+            bubble.className =
+                message.role === "user"
+                ? "message user"
+                : "message elora";
+
+            bubble.textContent = message.text;
+
+            messages.appendChild(bubble);
+
+        });
+
+        hideSections();
+
+        document.getElementById("chat").classList.add("show");
+
+        messages.scrollTop = messages.scrollHeight;
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
