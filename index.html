@@ -407,6 +407,21 @@ button {
     font-size: 12px;
 }
 
+.delete-conversation-btn {
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #ffe1e8;
+    color: #b83250;
+    font-size: 13px;
+    transition: 0.2s ease;
+}
+
+.delete-conversation-btn:hover {
+    background: #ffc8d5;
+    transform: scale(1.03);
+}
+
 @media(max-width:850px) {
     .sidebar { width: 190px; }
     .cards { grid-template-columns: repeat(2,1fr); }
@@ -422,24 +437,6 @@ button {
     .cards,.memory-grid,.history-list { grid-template-columns: 1fr; }
     .date { display: none; }
 }
-
-.delete-conversation-btn {
-    margin-top: 12px;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 12px;
-    background: #ffe1e8;
-    color: #b83250;
-    cursor: pointer;
-    font-size: 13px;
-    transition: 0.2s ease;
-}
-
-.delete-conversation-btn:hover {
-    background: #ffc8d5;
-    transform: scale(1.03);
-}
-
 </style>
 </head>
 
@@ -485,7 +482,6 @@ button {
     <section id="home">
 
         <div class="hero">
-
             <div class="hero-decoration">🌸</div>
 
             <h1>Your little world<br>of thoughts and dreams.</h1>
@@ -498,7 +494,6 @@ button {
             <button onclick="showChat()">
                 Talk to ELORA 💗 →
             </button>
-
         </div>
 
         <h2 class="section-heading">Explore your garden ✨</h2>
@@ -524,7 +519,6 @@ button {
             </div>
 
         </div>
-
     </section>
 
     <section class="panel" id="chat">
@@ -586,6 +580,12 @@ button {
 
 <script>
 
+// --------------------------------
+// RENDER BACKEND CONNECTION
+// --------------------------------
+
+const API_BASE_URL = "https://elora-ai.onrender.com";
+
 let currentChatId = null;
 let isSending = false;
 let allConversations = [];
@@ -626,18 +626,22 @@ function showHome() {
 
 }
 
+// --------------------------------
+// NEW CHAT
+// --------------------------------
+
 async function createNewChat() {
 
     try {
 
-        const response = await fetch("/new_chat", {
+        const response = await fetch(`${API_BASE_URL}/new_chat`, {
             method: "POST"
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error);
+            throw new Error(data.error || "Could not create chat");
         }
 
         currentChatId = data.chat_id;
@@ -646,9 +650,9 @@ async function createNewChat() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("NEW CHAT ERROR:", error);
 
-        alert("Couldn't connect to ELORA. Check your Flask server.");
+        alert("Couldn't connect to ELORA. Please try again.");
 
         return false;
 
@@ -681,16 +685,21 @@ async function newChat() {
 
     currentChatId = null;
 
+    document.getElementById("messages").innerHTML = "";
+
     await showChat();
 
 }
+
+// --------------------------------
+// SEND MESSAGE
+// --------------------------------
 
 async function sendMessage() {
 
     if (isSending) return;
 
     const input = document.getElementById("messageInput");
-
     const message = input.value.trim();
 
     if (!message) return;
@@ -706,9 +715,7 @@ async function sendMessage() {
     const messages = document.getElementById("messages");
 
     const userBubble = document.createElement("div");
-
     userBubble.className = "message user";
-
     userBubble.textContent = message;
 
     messages.appendChild(userBubble);
@@ -716,20 +723,17 @@ async function sendMessage() {
     input.value = "";
 
     const replyBubble = document.createElement("div");
-
     replyBubble.className = "message elora";
-
     replyBubble.textContent = "ELORA is thinking... 💗";
 
     messages.appendChild(replyBubble);
 
     isSending = true;
-
     input.disabled = true;
 
     try {
 
-        const response = await fetch("/chat", {
+        const response = await fetch(`${API_BASE_URL}/chat`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
@@ -741,7 +745,7 @@ async function sendMessage() {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error);
+            throw new Error(data.error || "Message failed");
         }
 
         replyBubble.textContent = data.reply;
@@ -751,21 +755,22 @@ async function sendMessage() {
         replyBubble.textContent =
             "I couldn't send that message. Please try again. 💗";
 
-        console.error(error);
+        console.error("CHAT ERROR:", error);
 
     } finally {
 
         isSending = false;
-
         input.disabled = false;
-
         input.focus();
-
         messages.scrollTop = messages.scrollHeight;
 
     }
 
 }
+
+// --------------------------------
+// MEMORY JAR
+// --------------------------------
 
 const memoryCategories = {
     interests: "Things I Love 🌸",
@@ -792,22 +797,22 @@ async function loadMemory() {
 
     try {
 
-        const response = await fetch("/memory");
+        const response = await fetch(`${API_BASE_URL}/memory`);
 
         const memory = await response.json();
 
-        if (!response.ok) throw new Error(memory.error);
+        if (!response.ok) {
+            throw new Error(memory.error || "Could not load memory");
+        }
 
         content.innerHTML = "";
 
         Object.entries(memoryCategories).forEach(([category, heading]) => {
 
             const card = document.createElement("div");
-
             card.className = "memory-card";
 
             const title = document.createElement("h3");
-
             title.textContent = heading;
 
             card.appendChild(title);
@@ -819,9 +824,7 @@ async function loadMemory() {
             if (items.length === 0) {
 
                 const empty = document.createElement("p");
-
                 empty.className = "empty";
-
                 empty.textContent = "Nothing saved here yet 💭";
 
                 card.appendChild(empty);
@@ -829,29 +832,23 @@ async function loadMemory() {
             } else {
 
                 const list = document.createElement("ul");
-
                 list.className = "memory-list";
 
-                items.forEach((item,index) => {
+                items.forEach((item, index) => {
 
                     const row = document.createElement("li");
-
                     row.className = "memory-item";
 
                     const value = document.createElement("span");
-
                     value.textContent = item;
 
                     const remove = document.createElement("button");
-
                     remove.className = "delete-btn";
-
                     remove.textContent = "Delete";
 
-                    remove.onclick = () => deleteMemory(category,index);
+                    remove.onclick = () => deleteMemory(category, index);
 
-                    row.append(value,remove);
-
+                    row.append(value, remove);
                     list.appendChild(row);
 
                 });
@@ -866,40 +863,38 @@ async function loadMemory() {
 
     } catch (error) {
 
-        content.innerHTML = "";
+        console.error("MEMORY ERROR:", error);
 
-        const message = document.createElement("p");
-
-        message.className = "empty";
-
-        message.textContent = "Couldn't load memories.";
-
-        content.appendChild(message);
+        content.innerHTML =
+            '<p class="empty">Could not load memories.</p>';
 
     }
 
 }
 
-async function deleteMemory(category,index) {
+async function deleteMemory(category, index) {
 
     if (!confirm("Delete this memory from ELORA's Memory Jar?")) return;
 
     try {
 
-        const response = await fetch("/delete_memory", {
+        const response = await fetch(`${API_BASE_URL}/delete_memory`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({category,index})
+            body: JSON.stringify({category, index})
         });
 
         const data = await response.json();
 
-        if (!response.ok) throw new Error(data.error);
+        if (!response.ok) {
+            throw new Error(data.error || "Could not delete memory");
+        }
 
         await loadMemory();
 
     } catch (error) {
 
+        console.error("DELETE MEMORY ERROR:", error);
         alert(error.message);
 
     }
@@ -907,7 +902,7 @@ async function deleteMemory(category,index) {
 }
 
 // --------------------------------
-// CONVERSATION CATEGORY FILTERS
+// CONVERSATION HISTORY
 // --------------------------------
 
 async function showHistory() {
@@ -928,19 +923,22 @@ async function loadHistory() {
 
     try {
 
-        const response = await fetch("/conversations");
+        const response = await fetch(`${API_BASE_URL}/conversations`);
 
         const chats = await response.json();
 
-        if (!response.ok) throw new Error("Could not load conversations");
+        if (!response.ok) {
+            throw new Error("Could not load conversations");
+        }
 
         allConversations = Array.isArray(chats) ? chats : [];
 
         renderCategoryFilters();
-
         renderConversations();
 
     } catch (error) {
+
+        console.error("HISTORY ERROR:", error);
 
         content.innerHTML =
             '<p class="empty">Could not load conversations.</p>';
@@ -972,7 +970,6 @@ function renderCategoryFilters() {
             selectedCategory = category;
 
             renderCategoryFilters();
-
             renderConversations();
 
         };
@@ -982,7 +979,6 @@ function renderCategoryFilters() {
     });
 
 }
-
 
 function renderConversations() {
 
@@ -1011,20 +1007,14 @@ function renderConversations() {
     filtered.forEach(conversation => {
 
         const card = document.createElement("div");
-
         card.className = "history-card";
 
         const category = document.createElement("span");
-
         category.className = "category-label";
-
-        category.textContent =
-            conversation.category || "My Thoughts";
+        category.textContent = conversation.category || "My Thoughts";
 
         const title = document.createElement("h3");
-
-        title.textContent =
-            conversation.title || "New Thought 🌸";
+        title.textContent = conversation.title || "New Thought 🌸";
 
         const details = document.createElement("p");
 
@@ -1035,11 +1025,9 @@ function renderConversations() {
         details.textContent =
             count + " messages · Continue conversation";
 
-        // DELETE BUTTON
         const deleteButton = document.createElement("button");
 
         deleteButton.textContent = "🗑️ Delete";
-
         deleteButton.className = "delete-conversation-btn";
 
         deleteButton.onclick = async (event) => {
@@ -1050,42 +1038,40 @@ function renderConversations() {
                 "Are you sure you want to delete this conversation? This cannot be undone."
             );
 
-            if (!confirmed) {
-                return;
-            }
+            if (!confirmed) return;
 
             try {
 
-                const response = await fetch("/delete_conversation", {
-
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-                        chat_id: conversation.id
-                    })
-
-                });
+                const response = await fetch(
+                    `${API_BASE_URL}/delete_conversation`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            chat_id: conversation.id
+                        })
+                    }
+                );
 
                 const result = await response.json();
 
                 if (!response.ok) {
-                    alert(result.error || "Could not delete conversation.");
-                    return;
+                    throw new Error(
+                        result.error || "Could not delete conversation"
+                    );
                 }
 
-                // Remove from frontend list
                 allConversations = allConversations.filter(
                     item => item.id !== conversation.id
                 );
 
-                // If deleted conversation is currently open
                 if (currentChatId === conversation.id) {
 
                     currentChatId = null;
+
+                    document.getElementById("messages").innerHTML = "";
 
                     await showChat();
 
@@ -1095,9 +1081,9 @@ function renderConversations() {
 
             } catch (error) {
 
-                console.error("DELETE ERROR:", error);
+                console.error("DELETE CONVERSATION ERROR:", error);
 
-                alert("Something went wrong while deleting.");
+                alert(error.message);
 
             }
 
@@ -1113,11 +1099,15 @@ function renderConversations() {
 
 }
 
+// --------------------------------
+// OPEN OLD CONVERSATION
+// --------------------------------
+
 async function openOldChat(chatId) {
 
     try {
 
-        const response = await fetch("/open_chat", {
+        const response = await fetch(`${API_BASE_URL}/open_chat`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({chat_id: chatId})
@@ -1125,7 +1115,9 @@ async function openOldChat(chatId) {
 
         const data = await response.json();
 
-        if (!response.ok) throw new Error(data.error);
+        if (!response.ok) {
+            throw new Error(data.error || "Could not open conversation");
+        }
 
         currentChatId = data.chat_id;
 
@@ -1155,6 +1147,8 @@ async function openOldChat(chatId) {
         messages.scrollTop = messages.scrollHeight;
 
     } catch (error) {
+
+        console.error("OPEN CHAT ERROR:", error);
 
         alert(error.message);
 
