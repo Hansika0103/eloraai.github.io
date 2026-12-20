@@ -28,6 +28,13 @@ from conversation_manager import (
 
 
 app = Flask(__name__)
+from flask_cors import CORS
+
+CORS(app, resources={
+    r"/*": {
+        "origins": ["https://hansika0103.github.io"]
+    }
+})
 
 active_chats = {}
 
